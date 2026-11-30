@@ -14,14 +14,14 @@ AI agents **HAVE FULL PERMISSION** to add missing ACBr component bridges, method
    - Execute the native ACBr component method (`Enviar`, `Assinar`, `ValidarRegrasdeNegocios`, `SaveFileTXT`, `GeraArquivo`, `GerarDados`, `Imprimir`, etc.).
    - Return results via `TJSONTools.ObjToJson` / `SafeObjToJson` (using `FileToStringBase64` in [`tools/streamtools.pas`](tools/streamtools.pas) solely to transport PDF/TXT/spool files written by ACBr).
 3. **Real Dynamic Models (`GET /modelo/<mod>/<op>`):** Every model endpoint MUST instantiate `TACBRModelosJSON<Mod>` and return `TJSONTools.SafeObjToJson(facbr)` on a clean, unmodified ACBr instance.
-4. **Upstream ACBr Component Fixes:** If an upstream ACBr unit (`../acbr/Fontes/`) has a verified bug, fix it generically via an idempotent script in `tools/patch_acbr_*.py` while keeping `{$EXTENDEDRTTI ON}` in `ACBr.inc`.
-5. **Pascal Discipline:** Prefer `mcp-firemonkey` AST tools when editing `.pas` files, ensure `try..finally` cleanup without leaks, and maintain strict RFC 8259 UTF-8 output.
+4. **Pascal Discipline:** Prefer `mcp-firemonkey` AST tools when editing `.pas` files, ensure `try..finally` cleanup without leaks, and maintain strict RFC 8259 UTF-8 output.
 
-### STRICTLY FORBIDDEN (`DO NOT` — "Proibido Chumbar Código")
-1. **NO Consumer / Tenant Hardcoding:** Never embed consumer-specific business rules, tenant defaults (hardcoded UFs, CNPJs, series, environments, or machine paths), or `*.legado.pas` wrapper units. Domain and RFB/SEFAZ code mapping to Pascal Enum identifiers belongs 100% in the HTTP client consuming `:9002`.
-2. **NO Manual JSON Field-by-Field Bypass:** Never write manual `jObj.Get(...)` / `jObj.Strings[...]` / property-by-property assignments or custom DTO serializers that bypass `TJSONTools` when ACBr already exposes those fields as `published`/`public` RTTI properties.
-3. **NO Synthetic `/modelo/*` Payloads:** Never hand-craft `TJSONObject` schemas or inject fake/example default strings in `/modelo/*` routes.
-4. **NO Post-Processing of Fiscal Outputs & NO Fake Fallbacks:** Never regex, concatenate, or patch XML, SPED TXT, Sintegra TXT, CNAB, CargaBal, or PDF strings after ACBr generates them, and never mock responses or swallow real OpenSSL/XSD/SEFAZ exceptions.
+### STRICTLY FORBIDDEN (`DO NOT` — "Proibido Chumbar Código ou Alterar o ACBr")
+1. **NO Modifying Upstream ACBr Sources (`../acbr/`):** **NEVER** edit, patch, shadow, or overwrite any `.pas`/`.inc`/`.ini`/`.lpk` file inside `../acbr/` (except the two compiler directives `{$EXTENDEDRTTI ON}` and `{$DEFINE USE_MINGW}` in `ACBr.inc`), **NEVER** create `tools/patch_acbr_*.py` scripts, and **NEVER** inject `../acbr/Fontes/...` paths into `.lpi` `<OtherUnitFiles>` (always consume ACBr exclusively via official `.lpk` packages in `<RequiredPackages>`). Adapt payloads and bridges 100% to native ACBr RTTI behavior.
+2. **NO Consumer / Tenant Hardcoding:** Never embed consumer-specific business rules, tenant defaults (hardcoded UFs, CNPJs, series, environments, or machine paths), or `*.legado.pas` wrapper units. Domain and RFB/SEFAZ code mapping to Pascal Enum identifiers belongs 100% in the HTTP client consuming `:9002`.
+3. **NO Manual JSON Field-by-Field Bypass:** Never write manual `jObj.Get(...)` / `jObj.Strings[...]` / property-by-property assignments or custom DTO serializers that bypass `TJSONTools` when ACBr already exposes those fields as `published`/`public` RTTI properties.
+4. **NO Synthetic `/modelo/*` Payloads:** Never hand-craft `TJSONObject` schemas or inject fake/example default strings in `/modelo/*` routes.
+5. **NO Post-Processing of Fiscal Outputs & NO Fake Fallbacks:** Never regex, concatenate, or patch XML, SPED TXT, Sintegra TXT, CNAB, CargaBal, or PDF strings after ACBr generates them, and never mock responses or swallow real OpenSSL/XSD/SEFAZ exceptions.
 
 ## 2. Mandatory Build & Test Verification
 

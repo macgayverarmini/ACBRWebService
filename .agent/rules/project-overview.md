@@ -3,8 +3,8 @@
 `ACBRWebService` is an open-source, stack-agnostic HTTP REST/JSON microservice in Object Pascal (Lazarus + Free Pascal `3.3.1` `-dENABLE_DELPHI_RTTI` + Horse on port `9002`) exposing official **Projeto ACBr** components via **100% Extended RTTI** (`AGENTS.md`).
 
 **Key Directories:**
-- `tools/`: Core Extended RTTI engine (`jsonconvert.pas`: `TJSONTools.JsonToObj`, `ObjToJson`, `SafeObjToJson`, `ExtractConfig`), binary helpers (`streamtools.pas`), and idempotent upstream ACBr patch scripts (`patch_acbr_*.py`).
-- `method/`: Pure RTTI bridges (`method.acbr.*.pas` — `TACBRBridge*` + `TACBRModelosJSON*`) over ACBr components. Contains **zero** consumer ERP business logic.
+- `tools/`: Core Extended RTTI engine (`jsonconvert.pas`: `TJSONTools.JsonToObj`, `ObjToJson`, `SafeObjToJson`, `ExtractConfig`) and binary helpers (`streamtools.pas`).
+- `method/`: Pure RTTI bridges (`method.acbr.*.pas` — `TACBRBridge*` + `TACBRModelosJSON*`) over unmodified official ACBr components (`.lpk` packages only). Contains **zero** consumer ERP business logic.
 - `routes/`: Horse HTTP endpoints (`route.acbr.*.pas` — `POST /<mod>/<op>` and `GET /modelo/<mod>/<op>`).
 - `resources/`: Route and message string constants (`resource.strings.routes.pas`, `resource.strings.msg.pas`).
 - `tests/unit/`: FPCUnit automated integration/RTTI suite (`TestRunner.lpi`).

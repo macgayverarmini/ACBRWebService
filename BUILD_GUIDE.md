@@ -100,6 +100,7 @@ O projeto registra e utiliza os seguintes pacotes do diretório `acbr/Pacotes/La
 3. **Módulos Fiscais (DFe) e Impressão FPDF:**
    - `ACBrDFe/ACBrNFe/ACBr_NFe.lpk`
    - `ACBrDFe/ACBrNFe/DANFE/NFe/FPDF/ACBr_NFe_DanfeFPDF.lpk`
+   - `ACBrDFe/ACBrNFe/DANFE/NFCe/EscPos/ACBr_NFe_DanfeESCPOS.lpk`
    - `ACBrDFe/ACBrCTe/ACBr_CTe.lpk`
    - `ACBrDFe/ACBrCTe/DACTE/FPDF/ACBr_CTe_DACTeFPDF.lpk`
    - `ACBrDFe/ACBrMDFe/ACBr_MDFe.lpk`
@@ -167,6 +168,7 @@ $pkgs = @(
   "ACBrDFe\ACBrDFeComum.lpk",
   "ACBrDFe\ACBrNFe\ACBr_NFe.lpk",
   "ACBrDFe\ACBrNFe\DANFE\NFe\FPDF\ACBr_NFe_DanfeFPDF.lpk",
+  "ACBrDFe\ACBrNFe\DANFE\NFCe\EscPos\ACBr_NFe_DanfeESCPOS.lpk",
   "ACBrDFe\ACBrCTe\ACBr_CTe.lpk",
   "ACBrDFe\ACBrCTe\DACTE\FPDF\ACBr_CTe_DACTeFPDF.lpk",
   "ACBrDFe\ACBrMDFe\ACBr_MDFe.lpk",

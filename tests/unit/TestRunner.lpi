@@ -57,6 +57,9 @@
         <PackageName Value="ACBr_NFe_DanfeFPDF"/>
       </Item>
       <Item>
+        <PackageName Value="ACBr_NFe_DanfeESCPOS"/>
+      </Item>
+      <Item>
         <PackageName Value="ACBr_MDFe"/>
       </Item>
       <Item>
@@ -168,7 +171,7 @@
     </Target>
     <SearchPaths>
       <IncludeFiles Value="$(ProjOutDir)"/>
-      <OtherUnitFiles Value="..\..\middleware;..\..\method;..\..\routes;..\..\resources;..\..\tools;..\..\..\horse-master\src;..\..\..\handle-exception\src;..\..\..\jhonson\src;..\..\..\acbr\Fontes\ACBrDFe\ACBrNFe\DANFE\NFCe\FPDF;..\..\..\acbr\Fontes\ACBrDFe\ACBrNFe\DANFE\NFCe\EscPos;..\..\..\acbr\Fontes\ACBrTXT\ACBrSPED\ACBrSPEDPisCofinsImportar"/>
+      <OtherUnitFiles Value="..\..\middleware;..\..\method;..\..\routes;..\..\resources;..\..\tools;..\..\..\horse-master\src;..\..\..\handle-exception\src;..\..\..\jhonson\src"/>
       <UnitOutputDirectory Value="lib\$(TargetCPU)-$(TargetOS)"/>
     </SearchPaths>
     <CodeGeneration>

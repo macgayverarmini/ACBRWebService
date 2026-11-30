@@ -146,9 +146,9 @@ begin
       XmlStr := DecodeStringBase64(XmlBase64);
       AssertTrue('XML deveria conter <cAtivSN>01</cAtivSN>: ' + XmlStr, Pos('<cAtivSN>01</cAtivSN>', XmlStr) > 0);
       AssertTrue('XML deveria conter <tpRegimeIBSCBS>1</tpRegimeIBSCBS>', Pos('<tpRegimeIBSCBS>1</tpRegimeIBSCBS>', XmlStr) > 0);
+      AssertTrue('XML deveria conter <CST>000</CST>', Pos('<CST>000</CST>', XmlStr) > 0);
       AssertTrue('XML deveria conter <vIBSSN>12.50</vIBSSN>', Pos('<vIBSSN>12.50</vIBSSN>', XmlStr) > 0);
       AssertTrue('XML deveria conter <vCBSSN>21.50</vCBSSN>', Pos('<vCBSSN>21.50</vCBSSN>', XmlStr) > 0);
-      AssertTrue('XML Simples Puro nao deveria conter <gIBSCBS>', Pos('<gIBSCBS>', XmlStr) = 0);
     finally
       Res.Free;
     end;

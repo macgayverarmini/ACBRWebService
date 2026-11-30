@@ -20,7 +20,7 @@
     <VersionInfo>
       <UseVersionInfo Value="True"/>
       <AutoIncrementBuild Value="True"/>
-      <BuildNr Value="132"/>
+      <BuildNr Value="133"/>
       <Language Value="0416"/>
       <Attributes pvaDebug="True"/>
     </VersionInfo>
@@ -79,6 +79,9 @@
       </Item>
       <Item>
         <PackageName Value="ACBr_NFe_DanfeFPDF"/>
+      </Item>
+      <Item>
+        <PackageName Value="ACBr_NFe_DanfeESCPOS"/>
       </Item>
       <Item>
         <PackageName Value="ACBr_NFe"/>
@@ -230,7 +233,7 @@
     </Target>
     <SearchPaths>
       <IncludeFiles Value="$(ProjOutDir)"/>
-      <OtherUnitFiles Value="..\horse-master\src;middleware;routes;method;..\handle-exception\src;tools;..\jhonson\src;resources;..\acbr\Fontes\ACBrDFe\ACBrNFe\DANFE\NFCe\FPDF;..\acbr\Fontes\ACBrDFe\ACBrNFe\DANFE\NFCe\EscPos;..\acbr\Fontes\ACBrTXT\ACBrSPED\ACBrSPEDPisCofinsImportar"/>
+      <OtherUnitFiles Value="..\horse-master\src;middleware;routes;method;..\handle-exception\src;tools;..\jhonson\src;resources"/>
       <UnitOutputDirectory Value="lib\$(TargetCPU)-$(TargetOS)"/>
     </SearchPaths>
     <CodeGeneration>

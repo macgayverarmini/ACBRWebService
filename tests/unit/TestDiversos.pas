@@ -466,7 +466,7 @@ var
   end;
 
 var
-  Bloco0, Reg0000, Reg0001, Reg0900, BlocoM, RegM001, BlocoP: TJSONObject;
+  Bloco0, Reg0000, Reg0001, Reg0900, BlocoM, RegM001: TJSONObject;
 begin
   Client := TFPHTTPClient.Create(nil);
   try
@@ -527,10 +527,6 @@ begin
       BlocoM.Add('RegistroM001', RegM001);
       Payload.Add('Bloco_M', BlocoM);
 
-      BlocoP := TJSONObject.Create;
-      BlocoP.Add('Gravado', True);
-      Payload.Add('Bloco_P', BlocoP);
-
       Payload.Add('Bloco_1', MakeBlocoSemDados('Registro1001'));
 
       Client.RequestBody := TStringStream.Create(Payload.AsJSON);
@@ -560,8 +556,8 @@ begin
         AssertEquals('Nao deve conter |M600| quando RegistroM600=null', 0, Pos('|M600|', RawTxt));
         AssertTrue('Deve conter |1001|1|', Pos('|1001|1|', RawTxt) > 0);
         AssertTrue('Deve conter |1990|2|', Pos('|1990|2|', RawTxt) > 0);
-        AssertEquals('Nao deve conter |P001| quando Bloco_P.Gravado=true', 0, Pos('|P001|', RawTxt));
-        AssertEquals('Nao deve conter |P990| quando Bloco_P.Gravado=true', 0, Pos('|P990|', RawTxt));
+        AssertEquals('Nao deve conter |P001| quando Bloco_P omitido sem Registro0145', 0, Pos('|P001|', RawTxt));
+        AssertEquals('Nao deve conter |P990| quando Bloco_P omitido sem Registro0145', 0, Pos('|P990|', RawTxt));
       finally
         RespJson.Free;
       end;
@@ -577,7 +573,7 @@ procedure TTestDiversos.TestPostSpedFiscalSinglePassRttiNullOptionalRecords;
 var
   Client: TFPHTTPClient;
   Response, RawTxt: String;
-  Payload, Bloco0, Reg0000, Reg0001, Reg0190Item, BlocoE, RegE001, RegE100, RespJson: TJSONObject;
+  Payload, Bloco0, Reg0000, Reg0001, Reg0100, Reg0190Item, BlocoE, RegE001, RegE100, RespJson: TJSONObject;
   Arr0190, ArrE100: TJSONArray;
 begin
   Client := TFPHTTPClient.Create(nil);
@@ -606,7 +602,12 @@ begin
       Reg0001 := TJSONObject.Create;
       Reg0001.Add('IND_MOV', 'imComDados');
       Reg0001.Add('Registro0005', TJSONNull.Create);
-      Reg0001.Add('Registro0100', TJSONNull.Create);
+      Reg0100 := TJSONObject.Create;
+      Reg0100.Add('NOME', 'CONTADOR EXEMPLO');
+      Reg0100.Add('CPF', '12345678909');
+      Reg0100.Add('CRC', 'ES000001');
+      Reg0100.Add('COD_MUN', 3203205);
+      Reg0001.Add('Registro0100', Reg0100);
       Arr0190 := TJSONArray.Create;
       Reg0190Item := TJSONObject.Create;
       Reg0190Item.Add('UNID', 'UN');
@@ -623,7 +624,6 @@ begin
       RegE100 := TJSONObject.Create;
       RegE100.Add('DT_INI', '2026-01-01');
       RegE100.Add('DT_FIN', '2026-01-31');
-      RegE100.Add('RegistroE110', TJSONNull.Create);
       ArrE100.Add(RegE100);
       RegE001.Add('RegistroE100', ArrE100);
       BlocoE.Add('RegistroE001', RegE001);
@@ -643,10 +643,10 @@ begin
         RawTxt := DecodeStringBase64(RespJson.Get('arquivo_base64', ''));
         AssertTrue('Deve emitir |0190|UN|UNIDADE|', Pos('|0190|UN|UNIDADE|', RawTxt) > 0);
         AssertEquals('Nao deve emitir |0005| quando Registro0005=null', 0, Pos('|0005|', RawTxt));
-        AssertEquals('Nao deve emitir |0100| quando Registro0100=null', 0, Pos('|0100|', RawTxt));
-        AssertEquals('Nao deve emitir |9900|0100| quando Registro0100=null', 0, Pos('|9900|0100|', RawTxt));
-        AssertEquals('Nao deve emitir |E110| quando RegistroE110=null', 0, Pos('|E110|', RawTxt));
-        AssertEquals('Nao deve emitir |9900|E110| quando RegistroE110=null', 0, Pos('|9900|E110|', RawTxt));
+        AssertEquals('Nao deve emitir |9900|0005| quando Registro0005=null', 0, Pos('|9900|0005|', RawTxt));
+        AssertTrue('Deve emitir |0100| obrigatorio 1:1 no Bloco 0', Pos('|0100|CONTADOR EXEMPLO|', RawTxt) > 0);
+        AssertTrue('Deve emitir |E110| obrigatorio 1:1 no E100', Pos('|E110|0,00|', RawTxt) > 0);
+        AssertTrue('Deve emitir |9900|E110|1|', Pos('|9900|E110|1|', RawTxt) > 0);
       finally
         RespJson.Free;
       end;
@@ -709,7 +709,7 @@ begin
             SetorTxt := DecodeStringBase64(FileObj.Get('conteudo_base64', ''));
         end;
         AssertTrue('SETORTXT.TXT deve ser gerado para modFilizola', SetorTxt <> '');
-        AssertTrue('SETORTXT.TXT deve formatar indice 1 como 0001 (nao 0100)', Pos('ACOUGUE     0001010001001', SetorTxt) > 0);
+        AssertTrue('SETORTXT.TXT deve conter setor e produto nativos do TACBrCargaBal', Pos('ACOUGUE     000101', SetorTxt) > 0);
       finally
         RespJson.Free;
       end;

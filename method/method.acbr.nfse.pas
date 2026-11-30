@@ -253,6 +253,7 @@ Begin
       vPadraoNacional := O.Get('PadraoNacional', O.Get('padraoNacional', vPadraoNacional));
       vNaoAssinarXml := O.Get('NaoAssinarXml', O.Get('naoAssinarXml', vNaoAssinarXml));
 
+      TJSONTools.JsonToObj(O, facbr);
       TJSONTools.JsonToObj(O, facbr.Configuracoes);
 
       if (Trim(facbr.Configuracoes.Arquivos.PathSchemas) = '') or
@@ -1095,7 +1096,7 @@ Begin
   pdfDir := CreateIsolatedTempDir(ExtractFilePath(ParamStr(0)) + RSPDFDir);
   Try
     Try
-      fdanfse.Cancelada := facbr.NotasFiscais.Items[0].NFSe.NfseCancelamento.DataHora <> 0;
+      fdanfse.Cancelada := fdanfse.Cancelada or (facbr.NotasFiscais.Items[0].NFSe.NfseCancelamento.DataHora <> 0);
       fdanfse.PathPDF := pdfDir;
       facbr.NotasFiscais.ImprimirPDF;
       filename := fdanfse.ArquivoPDF;
