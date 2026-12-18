@@ -27,6 +27,7 @@ resourcestring
   RSACBRReinfRoutesMapped = '  Rotas ACBR Reinf mapeadas.';
   RSACBRGNRERoutesMapped = '  Rotas ACBR GNRE mapeadas.';
   RSACBRDiversosRoutesMapped = '  Rotas ACBR Diversos mapeadas.';
+  RSACBROFXRoutesMapped = '  Rotas ACBR OFX mapeadas.';
   RSHorseApplicationStarted = 'Aplicação Horse iniciada com sucesso.';
   RSListeningOnPort = 'Escutando na porta %d';
   RSApplicationStopped = 'Aplicação ACBRWebService finalizada.';

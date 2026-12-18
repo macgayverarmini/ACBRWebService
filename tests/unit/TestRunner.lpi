@@ -134,6 +134,10 @@
         <IsPartOfProject Value="True"/>
       </Unit>
       <Unit>
+        <Filename Value="TestOFX.pas"/>
+        <IsPartOfProject Value="True"/>
+      </Unit>
+      <Unit>
         <Filename Value="TestCertificados.pas"/>
         <IsPartOfProject Value="True"/>
       </Unit>

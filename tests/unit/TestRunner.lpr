@@ -7,7 +7,7 @@ uses
   cthreads,
   Math,
   {$endif}
-  Interfaces, Classes, consoletestrunner, TestCTe, TestCTeRoundTrip, TestNFe, TestMDFe, TestDiversos, TestCertificados, TestNFSe, TestStreamTools, TestInternalApiKey, TestCTeModelosUnit, TestNFeModelosUnit;
+  Interfaces, Classes, consoletestrunner, TestCTe, TestCTeRoundTrip, TestNFe, TestMDFe, TestDiversos, TestCertificados, TestNFSe, TestStreamTools, TestInternalApiKey, TestCTeModelosUnit, TestNFeModelosUnit, TestOFX;
 
 type
   TMyTestRunner = class(consoletestrunner.TTestRunner)
