@@ -104,6 +104,9 @@
       <Item>
         <PackageName Value="ACBrTCP"/>
       </Item>
+      <Item>
+        <PackageName Value="ACBr_OFX"/>
+      </Item>
     </RequiredPackages>
     <Units>
       <Unit>
@@ -129,6 +132,12 @@
       </Unit>
       <Unit>
         <Filename Value="method/method.acbr.diversos.validador.pas"/>
+      </Unit>
+      <Unit>
+        <Filename Value="routes/route.acbr.ofx.pas"/>
+      </Unit>
+      <Unit>
+        <Filename Value="method/method.acbr.ofx.pas"/>
       </Unit>
       <Unit>
         <Filename Value="tools/streamtools.pas"/>

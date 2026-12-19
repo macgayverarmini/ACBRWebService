@@ -30,6 +30,7 @@ uses
   route.acbr.reinf,
   route.acbr.gnre,
   route.acbr.diversos,
+  route.acbr.ofx,
   resource.strings.global,
   resource.strings.msg;
 
@@ -131,6 +132,9 @@ begin
 
   route.acbr.diversos.regRouter;
   LogInfo(RSACBRDiversosRoutesMapped);
+
+  route.acbr.ofx.regRouter;
+  LogInfo(RSACBROFXRoutesMapped);
 
   LConfiguredListenQueue := StrToIntDef(Trim(GetEnvironmentVariable('ACBR_LISTEN_QUEUE')), cDefaultListenQueue);
   if LConfiguredListenQueue <= 15 then

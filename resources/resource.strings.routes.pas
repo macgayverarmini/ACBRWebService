@@ -114,6 +114,10 @@ resourcestring
   // Rotas - Diversos
   RSModeloDiversosValidadorRoute = '/modelo/diversos/validador';
   RSDiversosValidadorRoute = '/diversos/validador';
+
+  // Rotas - OFX (extrato bancario)
+  RSModeloOFXImportarRoute = '/modelo/ofx/importar';
+  RSOFXImportarRoute = '/ofx/importar';
   RSModeloDiversosExtensoRoute = '/modelo/diversos/extenso';
   RSDiversosExtensoRoute = '/diversos/extenso';
 
