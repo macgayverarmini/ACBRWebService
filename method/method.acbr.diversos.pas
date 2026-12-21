@@ -52,7 +52,87 @@ type
     function EnviarEmail(const jMail: TJSONObject): TJSONObject;
   end;
 
+{ Contorno temporario do SETORTXT.TXT (modFilizola) gerado pelo ACBrCargaBal no FPC 64 bits.
+  Ver a explicacao completa na implementacao. Retorna quantas linhas foram corrigidas. }
+function CorrigirSequenciaSetorFilizola(const AArquivo: string; AProdutos: TACBrCargaBalItens): Integer;
+
 implementation
+
+{ ---------------------------------------------------------------------------------------------
+  CONTORNO TEMPORARIO - defeito do ACBr no FPC 64 bits (ACBr SVN r49443, ACBrCargaBal.pas)
+
+  TACBrCargaBal.PreencherFilizola monta cada linha do SETORTXT.TXT assim:
+      RFill(Setor.Descricao, 12) + LFIll(Codigo, 6) + LFIll(i + 1, 4) + LFill(Teclado.Tecla, 3)
+  No Free Pascal x86_64, `i + 1` (Integer + constante) e avaliado como Int64. Entre as sobrecargas
+  de LFIll a chamada resolve para LFIll(Valor: Currency; Tamanho; Decimais = 2), que multiplica o
+  valor por 100: a sequencia 1 sai "0100", a 2 sai "0200" (no Delphi resolve para LFIll(Integer) e
+  sai "0001", "0002", como as balancas Filizola esperam). Confirmado com um programa minimo no
+  mesmo compilador: LFIll(i + 1, 4) -> sobrecarga Currency; LFIll(Integer(i + 1), 4) -> Integer.
+
+  A correcao no ACBr e uma linha - LFIll(Integer(i + 1), 4) - descrita para o projeto ACBr em
+  ACBR_UPSTREAM_ISSUES.md. Como
+  este bridge nao altera fontes do ACBr ([ACBR-RTTI-CORE-PURITY]), ate la este procedimento
+  reescreve SOMENTE as 4 posicoes da sequencia (colunas 19 a 22) de cada linha do SETORTXT.TXT:
+    - percorre os produtos na mesma ordem e com a mesma condicao de PreencherFilizola
+      (Setor.Descricao <> '' ou Teclado.Tecla > 0), para saber qual `i` gerou cada linha;
+    - so troca o campo quando ele contem exatamente o valor errado (sobrecarga Currency); com o ACBr
+      corrigido o campo ja vem certo e nada e alterado, entao o contorno se desliga sozinho;
+    - qualquer linha fora desse formato fica como o ACBr gerou.
+  REMOVER este procedimento (e a chamada em GerarCargaBalanca) quando o ACBr publicar a correcao;
+  TestPostCargaBalancaFilizolaSequenciaSetor continua valido sem ele.
+  --------------------------------------------------------------------------------------------- }
+function CorrigirSequenciaSetorFilizola(const AArquivo: string; AProdutos: TACBrCargaBalItens): Integer;
+const
+  COL_SEQUENCIA = 19; // 12 (descricao do setor) + 6 (codigo do produto) + 1
+  TAM_SEQUENCIA = 4;
+var
+  Linhas: TStringList;
+  i, Linha: Integer;
+  Certo, Errado, Atual: string;
+
+  function PreencherZeros(const AValor: string): string;
+  begin
+    // Mesmo corte e preenchimento de TACBrCargaBal.LFill(string): mantem os primeiros digitos.
+    if Length(AValor) > TAM_SEQUENCIA then
+      Result := Copy(AValor, 1, TAM_SEQUENCIA)
+    else
+      Result := StringOfChar('0', TAM_SEQUENCIA - Length(AValor)) + AValor;
+  end;
+
+begin
+  Result := 0;
+  if (AProdutos = nil) or (not FileExists(AArquivo)) then
+    Exit;
+
+  Linhas := TStringList.Create;
+  try
+    Linhas.LoadFromFile(AArquivo);
+    Linha := 0;
+    for i := 0 to AProdutos.Count - 1 do
+    begin
+      if not ((AProdutos[i].Setor.Descricao <> '') or (AProdutos[i].Teclado.Tecla > 0)) then
+        Continue;
+      if Linha >= Linhas.Count then
+        Break;
+
+      Certo := PreencherZeros(IntToStr(i + 1));
+      Errado := PreencherZeros(IntToStr(Int64(i + 1) * 100));
+      Atual := Copy(Linhas[Linha], COL_SEQUENCIA, TAM_SEQUENCIA);
+      if (Atual = Errado) and (Errado <> Certo) then
+      begin
+        Linhas[Linha] := Copy(Linhas[Linha], 1, COL_SEQUENCIA - 1) + Certo +
+          Copy(Linhas[Linha], COL_SEQUENCIA + TAM_SEQUENCIA, MaxInt);
+        Inc(Result);
+      end;
+      Inc(Linha);
+    end;
+
+    if Result > 0 then
+      Linhas.SaveToFile(AArquivo);
+  finally
+    Linhas.Free;
+  end;
+end;
 
 { TACBRBridgeDiversos }
 
@@ -200,6 +280,9 @@ begin
       TJSONTools.JsonToObj(jCarga, acbr);
 
       acbr.GerarArquivos(outDir);
+      // Contorno temporario do ACBr no FPC 64 bits: ver CorrigirSequenciaSetorFilizola.
+      if acbr.Modelo = modFilizola then
+        CorrigirSequenciaSetorFilizola(IncludeTrailingPathDelimiter(outDir) + 'SETORTXT.TXT', acbr.Produtos);
 
       arrArquivos := TJSONArray.Create;
       if FindFirst(outDir + '*', faAnyFile - faDirectory, SR) = 0 then
