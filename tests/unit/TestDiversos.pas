@@ -26,6 +26,7 @@ type
     procedure TestPostSpedPisCofinsOmitBlocoPSemDados;
     procedure TestPostSpedFiscalSinglePassRttiNullOptionalRecords;
     procedure TestPostCargaBalancaFilizolaSetorIndex;
+    procedure TestPostCargaBalancaFilizolaSequenciaSetor;
   end;
 
 implementation
@@ -717,6 +718,86 @@ begin
       Payload.Free;
     end;
   finally
+    Client.Free;
+  end;
+end;
+
+{ SETORTXT.TXT da Filizola: a sequencia (colunas 19-22) e a posicao do produto na carga (i + 1) com 4 digitos,
+  "0001", "0003" - nunca "0100"/"0300" (defeito do ACBrCargaBal no FPC 64 bits, ver CorrigirSequenciaSetorFilizola).
+  O produto do meio nao tem setor nem tecla, entao nao gera linha, mas ainda conta na sequencia. }
+procedure TTestDiversos.TestPostCargaBalancaFilizolaSequenciaSetor;
+var
+  Client: TFPHTTPClient;
+  Response, SetorTxt: String;
+  Payload, RespJson, FileObj: TJSONObject;
+  ArrProd, ArrFiles: TJSONArray;
+  Linhas: TStringList;
+  I: Integer;
+
+  function NovoProduto(ACodigo: Integer; const ADescricao, ASetor: String; ATecla: Integer): TJSONObject;
+  var
+    SetorObj, TecladoObj: TJSONObject;
+  begin
+    Result := TJSONObject.Create;
+    Result.Add('Codigo', ACodigo);
+    Result.Add('Descricao', ADescricao);
+    Result.Add('ValorVenda', 10.0);
+    Result.Add('Validade', 3);
+    Result.Add('Tipo', 'tpvPeso');
+    SetorObj := TJSONObject.Create;
+    SetorObj.Add('Codigo', 1);
+    SetorObj.Add('Descricao', ASetor);
+    Result.Add('Setor', SetorObj);
+    TecladoObj := TJSONObject.Create;
+    TecladoObj.Add('Tecla', ATecla);
+    Result.Add('Teclado', TecladoObj);
+  end;
+
+begin
+  Client := TFPHTTPClient.Create(nil);
+  Linhas := TStringList.Create;
+  try
+    Client.AddHeader('Content-Type', 'application/json');
+    Payload := TJSONObject.Create;
+    try
+      Payload.Add('Modelo', 'modFilizola');
+      ArrProd := TJSONArray.Create;
+      ArrProd.Add(NovoProduto(101, 'CONTRA FILE KG', 'ACOUGUE', 1));
+      ArrProd.Add(NovoProduto(102, 'SEM SETOR KG', '', 0));
+      ArrProd.Add(NovoProduto(103, 'QUEIJO KG', 'FRIOS', 3));
+      Payload.Add('Produtos', ArrProd);
+
+      Client.RequestBody := TStringStream.Create(Payload.AsJSON);
+      try
+        Response := Client.Post(FBaseUrl + '/diversos/balanca/carga');
+      finally
+        Client.RequestBody.Free;
+      end;
+
+      CheckResponse(Response, 200, Client.ResponseStatusCode);
+      RespJson := GetJSON(Response) as TJSONObject;
+      try
+        AssertEquals('Carga Filizola deve retornar status sucesso', 'sucesso', RespJson.Get('status', ''));
+        ArrFiles := RespJson.Arrays['arquivos'];
+        SetorTxt := '';
+        for I := 0 to ArrFiles.Count - 1 do
+        begin
+          FileObj := ArrFiles.Objects[I];
+          if UpperCase(FileObj.Get('nome', '')) = 'SETORTXT.TXT' then
+            SetorTxt := DecodeStringBase64(FileObj.Get('conteudo_base64', ''));
+        end;
+        Linhas.Text := SetorTxt;
+        AssertEquals('SETORTXT.TXT deve ter uma linha por produto com setor ou tecla', 2, Linhas.Count);
+        AssertEquals('Linha do produto 1 (sequencia 0001)', 'ACOUGUE     0001010001001', Linhas[0]);
+        AssertEquals('Linha do produto 3 (sequencia 0003)', 'FRIOS       0001030003003', Linhas[1]);
+      finally
+        RespJson.Free;
+      end;
+    finally
+      Payload.Free;
+    end;
+  finally
+    Linhas.Free;
     Client.Free;
   end;
 end;
