@@ -12,6 +12,7 @@ type
   { TTestDiversos }
   TTestDiversos = class(TTestBase)
   published
+    procedure TestPostCargaBalancaCrlfLineEndings;
     procedure TestGetServiceHealth;
     procedure TestGetModeloExtenso;
     procedure TestGetModelosDiversosEBoleto;
@@ -798,6 +799,76 @@ begin
     end;
   finally
     Linhas.Free;
+    Client.Free;
+  end;
+end;
+
+procedure TTestDiversos.TestPostCargaBalancaCrlfLineEndings;
+var
+  Client: TFPHTTPClient;
+  Response, RawContent, FileName: String;
+  Payload, ProdObj, SetorObj, RespJson, FileObj: TJSONObject;
+  ArrProd, ArrFiles: TJSONArray;
+  I, J: Integer;
+begin
+  Client := TFPHTTPClient.Create(nil);
+  try
+    Client.AddHeader('Content-Type', 'application/json');
+    Payload := TJSONObject.Create;
+    try
+      Payload.Add('Modelo', 'modToledoMGV6');
+      ArrProd := TJSONArray.Create;
+      ProdObj := TJSONObject.Create;
+      ProdObj.Add('Codigo', 101);
+      ProdObj.Add('Descricao', 'PICANHA BOVINA KG');
+      ProdObj.Add('ValorVenda', 69.90);
+      ProdObj.Add('Validade', 5);
+      ProdObj.Add('Tipo', 'tpvPeso');
+      SetorObj := TJSONObject.Create;
+      SetorObj.Add('Codigo', 1);
+      SetorObj.Add('Descricao', 'ACOUGUE');
+      ProdObj.Add('Setor', SetorObj);
+      ArrProd.Add(ProdObj);
+      Payload.Add('Produtos', ArrProd);
+
+      Client.RequestBody := TStringStream.Create(Payload.AsJSON);
+      try
+        Response := Client.Post(FBaseUrl + '/diversos/balanca/carga');
+      finally
+        Client.RequestBody.Free;
+      end;
+
+      CheckResponse(Response, 200, Client.ResponseStatusCode);
+      RespJson := GetJSON(Response) as TJSONObject;
+      try
+        AssertEquals('Carga Toledo MGV6 deve retornar status sucesso', 'sucesso', RespJson.Get('status', ''));
+        ArrFiles := RespJson.Arrays['arquivos'];
+        AssertTrue('Carga Toledo MGV6 deve retornar arquivos TXT', ArrFiles.Count > 0);
+        for I := 0 to ArrFiles.Count - 1 do
+        begin
+          FileObj := ArrFiles.Objects[I];
+          FileName := FileObj.Get('nome', '');
+          RawContent := DecodeStringBase64(FileObj.Get('conteudo_base64', ''));
+          if RawContent = '' then
+            Continue;
+          AssertTrue(FileName + ' deve terminar com CRLF (#13#10)',
+            (Length(RawContent) >= 2) and
+            (RawContent[Length(RawContent) - 1] = #13) and
+            (RawContent[Length(RawContent)] = #10));
+          for J := 1 to Length(RawContent) do
+          begin
+            if RawContent[J] = #10 then
+              AssertTrue(FileName + ' contem LF isolado sem CR na posicao ' + IntToStr(J),
+                (J > 1) and (RawContent[J - 1] = #13));
+          end;
+        end;
+      finally
+        RespJson.Free;
+      end;
+    finally
+      Payload.Free;
+    end;
+  finally
     Client.Free;
   end;
 end;

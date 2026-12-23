@@ -23,6 +23,7 @@ end;
 var
   Application: TMyTestRunner;
 begin
+  DefaultTextLineBreakStyle := tlbsCRLF;
   {$ifdef unix}
   SetExceptionMask([exInvalidOp, exDenormalized, exZeroDivide, exOverflow, exUnderflow, exPrecision]);
   {$endif}
