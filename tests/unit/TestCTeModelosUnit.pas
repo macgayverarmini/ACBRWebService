@@ -101,6 +101,7 @@ end;
 
 procedure TTestCTeModelosUnit.TestRttiNt2026005SnXml;
 var
+  Models: TACBRModelosJSONCTe;
   Payload, Res: TJSONObject;
   XmlBase64, XmlStr, PayloadStr: String;
 begin
@@ -130,9 +131,10 @@ begin
         '"vTotDFe": 1000' +
       '}' +
     '}';
+  Models := TACBRModelosJSONCTe.Create('{"Geral":{"GerargIBSCBSEgTribSN":"fggSempre"}}');
   Payload := GetJSON(PayloadStr) as TJSONObject;
   try
-    Res := FAcbrCTeModels.CTeToXML(Payload);
+    Res := Models.CTeToXML(Payload);
     try
       AssertNotNull('CTeToXML retornou nil', Res);
       XmlBase64 := Res.Get('xml', '');
@@ -150,6 +152,7 @@ begin
     end;
   finally
     Payload.Free;
+    Models.Free;
   end;
 end;
 
