@@ -96,6 +96,7 @@ end;
 
 procedure TTestNFeModelosUnit.TestRttiNt2026005SnXml;
 var
+  Models: TACBRModelosJSON;
   Payload, Res: TJSONObject;
   XmlBase64, XmlStr: String;
   PayloadStr: String;
@@ -136,9 +137,10 @@ begin
       '"Transp": { "modFrete": "mfSemFrete" },' +
       '"pag": [{ "indPag": "ipVista", "tPag": "fpDinheiro", "vPag": 1000 }]' +
     '}';
+  Models := TACBRModelosJSON.Create('{"Geral":{"GerargIBSCBSEgTribSN":"fggSempre"}}');
   Payload := GetJSON(PayloadStr) as TJSONObject;
   try
-    Res := FAcbrNFeModels.NFeToXML(Payload);
+    Res := Models.NFeToXML(Payload);
     try
       AssertNotNull('NFeToXML retornou nil', Res);
       XmlBase64 := Res.Get('xml', '');
@@ -154,6 +156,7 @@ begin
     end;
   finally
     Payload.Free;
+    Models.Free;
   end;
 end;
 
