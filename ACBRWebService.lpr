@@ -61,6 +61,7 @@ var
 begin
   DefaultFormatSettings.DecimalSeparator := ',';
   DefaultFormatSettings.ThousandSeparator := '.';
+  DefaultTextLineBreakStyle := tlbsCRLF;
   {$ifdef unix}
   SetExceptionMask([exInvalidOp, exDenormalized, exZeroDivide, exOverflow, exUnderflow, exPrecision]);
   {$endif}
